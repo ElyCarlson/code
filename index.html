@@ -1,0 +1,3760 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17151d">
+<title>Codey Studio</title>
+
+<style>
+/* =====================================================
+   CODEY STUDIO
+   Complete standalone HTML, CSS and JavaScript editor
+===================================================== */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #17151d;
+  --panel: #211e29;
+  --panel2: #292532;
+  --surface: #322d3b;
+  --surface-hover: #3c3647;
+
+  --ink: #f4f0f8;
+  --muted: #aaa1b5;
+  --line: #3a3443;
+
+  --accent: #c5a4f5;
+  --accent-ink: #21172e;
+
+  --editor-bg: #191720;
+  --editor-ink: #e9e3f1;
+  --gutter: #27232e;
+
+  --success: #8bd7ad;
+  --warning: #e8c27f;
+  --danger: #ed929e;
+
+  --radius: 12px;
+  --font-size: 13px;
+  --editor-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --toolbar-height: 48px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =====================================================
+   ICONS
+===================================================== */
+
+.icon {
+  width: 17px;
+  height: 17px;
+  display: inline-block;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.small {
+  width: 14px;
+  height: 14px;
+}
+
+.icon.large {
+  width: 21px;
+  height: 21px;
+}
+
+/* =====================================================
+   APPLICATION LAYOUT
+===================================================== */
+
+#app {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+}
+
+.topbar {
+  flex: 0 0 auto;
+
+  height: var(--toolbar-height);
+  min-height: var(--toolbar-height);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+  padding: 0 12px;
+
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  font-weight: 750;
+  letter-spacing: -.3px;
+  font-size: 14px;
+}
+
+.brand-logo {
+  width: 29px;
+  height: 29px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 9px;
+
+  background: var(--accent);
+  color: var(--accent-ink);
+
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brand-name {
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.toolbar {
+  flex: 0 0 auto;
+
+  min-height: 41px;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+
+  padding: 5px 10px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+
+  scrollbar-width: none;
+}
+
+.toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.btn {
+  min-height: 30px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+  padding: 5px 10px;
+
+  border: 1px solid var(--line);
+  border-radius: 8px;
+
+  background: var(--surface);
+  color: var(--ink);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  transition:
+    background .15s ease,
+    border-color .15s ease,
+    transform .15s ease;
+}
+
+.btn:hover {
+  background: var(--surface-hover);
+}
+
+.btn:active {
+  transform: scale(.97);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.07);
+}
+
+.btn.subtle {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn.subtle:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn.danger {
+  color: var(--danger);
+}
+
+.btn.icon-only {
+  width: 31px;
+  min-width: 31px;
+  padding: 0;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  flex: 0 0 auto;
+  background: var(--line);
+  margin: 0 3px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+  min-width: 4px;
+}
+
+/* =====================================================
+   FILE TABS
+===================================================== */
+
+.tabs {
+  flex: 0 0 auto;
+
+  min-height: 38px;
+
+  display: flex;
+  align-items: stretch;
+
+  gap: 3px;
+  padding: 4px 8px 0;
+
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: 0 0 auto;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 12px;
+
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+
+  background: transparent;
+  color: var(--muted);
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tab.active {
+  background: var(--editor-bg);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.tab-name {
+  white-space: nowrap;
+}
+
+/* =====================================================
+   WORKSPACE
+===================================================== */
+
+.workspace {
+  flex: 1 1 auto;
+
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+
+  overflow: hidden;
+  position: relative;
+}
+
+.editor-view,
+.preview-view {
+  flex: 1 1 0;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+.editor-view {
+  background: var(--editor-bg);
+}
+
+.preview-view {
+  background: var(--bg);
+}
+
+.workspace.preview-only .editor-view {
+  display: none;
+}
+
+.workspace:not(.preview-only) .preview-view {
+  display: none;
+}
+
+/* =====================================================
+   EDITOR
+===================================================== */
+
+.editor-area {
+  flex: 1 1 auto;
+
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+.line-gutter {
+  flex: 0 0 auto;
+
+  width: 43px;
+
+  padding: 13px 8px 13px 4px;
+
+  overflow: hidden;
+
+  background: var(--gutter);
+  color: #756d80;
+
+  text-align: right;
+
+  font-family: var(--editor-font);
+  font-size: var(--font-size);
+  line-height: 1.65;
+
+  white-space: pre;
+  user-select: none;
+}
+
+.code-container {
+  position: relative;
+
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+.code-highlight,
+.code-input {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+  padding: 13px 14px;
+
+  border: 0;
+
+  font-family: var(--editor-font);
+  font-size: var(--font-size);
+  font-weight: 400;
+  line-height: 1.65;
+
+  letter-spacing: 0;
+  tab-size: 2;
+
+  white-space: pre;
+  overflow-wrap: normal;
+
+  font-variant-ligatures: none;
+}
+
+.code-highlight {
+  overflow: auto;
+  pointer-events: none;
+
+  color: var(--editor-ink);
+  background: transparent;
+
+  scrollbar-width: none;
+}
+
+.code-highlight::-webkit-scrollbar {
+  display: none;
+}
+
+.code-input {
+  resize: none;
+  outline: none;
+
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+
+  caret-color: var(--accent);
+
+  background: transparent;
+
+  user-select: text;
+  -webkit-user-select: text;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface) transparent;
+}
+
+.code-input::selection {
+  background: rgba(181, 145, 238, .35);
+  color: transparent;
+}
+
+.code-input.wrap,
+.code-highlight.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.code-input.no-wrap,
+.code-highlight.no-wrap {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.editor-status {
+  flex: 0 0 auto;
+
+  min-height: 25px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+  padding: 3px 10px;
+
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.status-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =====================================================
+   SYNTAX HIGHLIGHTING
+===================================================== */
+
+.tok-tag {
+  color: #e69bc4;
+}
+
+.tok-attr {
+  color: #d9b77c;
+}
+
+.tok-string {
+  color: #a6d69b;
+}
+
+.tok-comment {
+  color: #817b8e;
+  font-style: italic;
+}
+
+.tok-keyword {
+  color: #c6a0f6;
+}
+
+.tok-number {
+  color: #e5b17e;
+}
+
+.tok-function {
+  color: #83c9df;
+}
+
+.tok-property {
+  color: #9ec4ef;
+}
+
+.tok-selector {
+  color: #e8a4bf;
+}
+
+.tok-variable {
+  color: #d5b4f2;
+}
+
+.tok-operator {
+  color: #c9c0d4;
+}
+
+.tok-punctuation {
+  color: #b6adbf;
+}
+
+.tok-plain {
+  color: var(--editor-ink);
+}
+
+/* =====================================================
+   PREVIEW
+===================================================== */
+
+.preview-header {
+  flex: 0 0 auto;
+
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+  padding: 5px 10px;
+
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.preview-title {
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.preview-frame {
+  flex: 1 1 0;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+  border-radius: 0;
+
+  background: white;
+
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* =====================================================
+   CONSOLE
+===================================================== */
+
+.console {
+  flex: 0 0 auto;
+
+  max-height: 150px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+  padding: 4px 8px;
+
+  overflow: hidden;
+
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+
+  transition: max-height .18s ease;
+}
+
+.console.collapsed {
+  max-height: 29px;
+  padding: 2px 8px;
+}
+
+.console-header {
+  flex: 0 0 auto;
+
+  min-height: 23px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 6px;
+}
+
+.console-toggle {
+  min-height: 23px;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+  padding: 2px 5px;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  background: transparent;
+  color: var(--muted);
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.console-toggle:hover {
+  background: var(--surface2, var(--surface));
+  color: var(--ink);
+}
+
+.console-output {
+  flex: 1 1 auto;
+
+  min-height: 0;
+  max-height: 110px;
+
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  padding: 3px 5px;
+
+  font-family: var(--editor-font);
+  font-size: 10px;
+  line-height: 1.6;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.console-line {
+  padding: 1px 0;
+  color: var(--muted);
+}
+
+.console-line.error {
+  color: var(--danger);
+}
+
+.console-line.warn {
+  color: var(--warning);
+}
+
+.console-line.info {
+  color: var(--success);
+}
+
+/* =====================================================
+   FULLSCREEN
+===================================================== */
+
+.preview-view:fullscreen,
+.preview-view.fallback-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+
+  min-width: 0;
+  min-height: 0;
+
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.preview-view:fullscreen .preview-frame,
+.preview-view.fallback-fullscreen .preview-frame {
+  flex: 1 1 0;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 0;
+}
+
+.preview-view.fullscreen-ui .preview-header {
+  flex: 0 0 auto;
+
+  min-height: 29px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 3px;
+  padding: 2px 5px;
+}
+
+.preview-view.fullscreen-ui .preview-title {
+  display: none;
+}
+
+.preview-view.fullscreen-ui .preview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.preview-view.fullscreen-ui .preview-actions .btn {
+  width: 28px;
+  min-width: 28px;
+
+  height: 26px;
+  min-height: 26px;
+
+  padding: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 7px;
+
+  font-size: 0;
+  gap: 0;
+}
+
+.preview-view.fullscreen-ui .preview-actions .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.preview-view.fullscreen-ui #fullscreenLabel {
+  display: none;
+}
+
+.preview-view.fullscreen-ui .console {
+  max-height: 25px;
+  padding: 1px 6px;
+}
+
+.preview-view.fullscreen-ui .console.collapsed {
+  max-height: 25px;
+}
+
+.preview-view.fullscreen-ui .console:not(.collapsed) {
+  max-height: 82px;
+}
+
+.preview-view.fullscreen-ui .console-header {
+  min-height: 21px;
+}
+
+.preview-view.fullscreen-ui .console-toggle {
+  min-height: 20px;
+  font-size: 9px;
+}
+
+.preview-view.fullscreen-ui .console-output {
+  max-height: 55px;
+  font-size: 9px;
+}
+
+.preview-view.fallback-fullscreen {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* =====================================================
+   SEARCH PANEL
+===================================================== */
+
+.search-panel {
+  flex: 0 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 10px;
+
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field {
+  width: 100%;
+  min-width: 0;
+
+  min-height: 33px;
+
+  padding: 7px 9px;
+
+  border: 1px solid var(--line);
+  border-radius: 8px;
+
+  outline: none;
+
+  background: var(--editor-bg);
+  color: var(--ink);
+
+  font-size: 12px;
+}
+
+.field:focus {
+  border-color: var(--accent);
+}
+
+.search-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.check-label input {
+  accent-color: var(--accent);
+}
+
+/* =====================================================
+   SETTINGS MODAL
+===================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 15px;
+
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.modal {
+  width: min(470px, 100%);
+  max-height: min(85dvh, 720px);
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: 1px solid var(--line);
+  border-radius: 15px;
+
+  background: var(--panel);
+
+  box-shadow: 0 18px 70px rgba(0, 0, 0, .4);
+}
+
+.modal-header {
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 13px 15px;
+
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-heading {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.modal-content {
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: 13px 15px;
+}
+
+.modal-footer {
+  flex: 0 0 auto;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 8px;
+  padding: 11px 15px;
+
+  border-top: 1px solid var(--line);
+}
+
+.setting-section {
+  margin-bottom: 19px;
+}
+
+.setting-section:last-child {
+  margin-bottom: 0;
+}
+
+.setting-title {
+  margin-bottom: 10px;
+
+  color: var(--accent);
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+
+.setting-row {
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 5px 0;
+}
+
+.setting-description {
+  min-width: 0;
+}
+
+.setting-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.setting-help {
+  margin-top: 3px;
+
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.setting-control {
+  flex: 0 0 auto;
+
+  max-width: 150px;
+}
+
+.setting-control select,
+.setting-control input[type="number"],
+.setting-control input[type="text"] {
+  width: 125px;
+  min-height: 30px;
+
+  padding: 5px 8px;
+
+  border: 1px solid var(--line);
+  border-radius: 7px;
+
+  background: var(--editor-bg);
+  color: var(--ink);
+
+  font-size: 11px;
+}
+
+.setting-control input[type="color"] {
+  width: 38px;
+  height: 29px;
+
+  padding: 2px;
+
+  border: 1px solid var(--line);
+  border-radius: 7px;
+
+  background: var(--editor-bg);
+}
+
+.setting-control input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+
+.setting-control input[type="range"] {
+  width: 105px;
+  accent-color: var(--accent);
+}
+
+.setting-value {
+  min-width: 25px;
+  display: inline-block;
+
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
+}
+
+/* =====================================================
+   NOTICES
+===================================================== */
+
+.toast {
+  position: fixed;
+  z-index: 30000;
+
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+
+  max-width: calc(100% - 30px);
+
+  transform: translateX(-50%);
+
+  padding: 9px 14px;
+
+  border: 1px solid var(--line);
+  border-radius: 10px;
+
+  background: var(--panel2);
+  color: var(--ink);
+
+  box-shadow: 0 5px 25px rgba(0,0,0,.25);
+
+  font-size: 11px;
+  text-align: center;
+}
+
+/* =====================================================
+   LIGHT THEME
+===================================================== */
+
+body.light {
+  color-scheme: light;
+
+  --bg: #f4f2f7;
+  --panel: #ffffff;
+  --panel2: #f1edf6;
+  --surface: #f0ecf4;
+  --surface-hover: #e7e1ed;
+
+  --ink: #292331;
+  --muted: #777080;
+  --line: #e2dce9;
+
+  --accent: #a77cdb;
+  --accent-ink: #ffffff;
+
+  --editor-bg: #fcfbfe;
+  --editor-ink: #38313f;
+  --gutter: #f0edf4;
+}
+
+body.light .tok-tag { color: #a33b75; }
+body.light .tok-attr { color: #946313; }
+body.light .tok-string { color: #398342; }
+body.light .tok-comment { color: #96909c; }
+body.light .tok-keyword { color: #804ac0; }
+body.light .tok-number { color: #b56a2a; }
+body.light .tok-function { color: #267f9d; }
+body.light .tok-property { color: #386baf; }
+body.light .tok-selector { color: #a33b75; }
+body.light .tok-variable { color: #8150b2; }
+body.light .tok-operator { color: #6d6476; }
+body.light .tok-punctuation { color: #756d7e; }
+
+body.light .code-input::selection {
+  background: rgba(167, 124, 219, .25);
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 650px) {
+
+  :root {
+    --toolbar-height: 43px;
+  }
+
+  .topbar {
+    padding: 0 9px;
+  }
+
+  .brand {
+    font-size: 13px;
+  }
+
+  .toolbar {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .btn {
+    min-height: 29px;
+    padding: 5px 8px;
+  }
+
+  .tabs {
+    min-height: 35px;
+    padding-left: 5px;
+  }
+
+  .tab {
+    padding: 6px 9px;
+  }
+
+  .preview-header {
+    min-height: 37px;
+  }
+
+  .line-gutter {
+    width: 34px;
+    padding-right: 6px;
+  }
+
+  .code-highlight,
+  .code-input {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .preview-view.fullscreen-ui .preview-header {
+    min-height: 27px;
+    padding: 1px 4px;
+  }
+
+  .preview-view.fullscreen-ui .preview-actions .btn {
+    width: 26px;
+    min-width: 26px;
+
+    height: 24px;
+    min-height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =====================================================
+     SVG ICON LIBRARY
+===================================================== -->
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <circle cx="10.8" cy="10.8" r="6.8"/>
+    <path d="m16 16 5 5"/>
+  </symbol>
+
+  <symbol id="i-settings" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4L7.1 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2z" transform="translate(-1 -1)"/>
+  </symbol>
+
+  <symbol id="i-save" viewBox="0 0 24 24">
+    <path d="M5 3h12l4 4v14H3V3z"/>
+    <path d="M7 3v6h10V3M7 21v-8h10v8"/>
+  </symbol>
+
+  <symbol id="i-folder" viewBox="0 0 24 24">
+    <path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+  </symbol>
+
+  <symbol id="i-download" viewBox="0 0 24 24">
+    <path d="M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2"/>
+  </symbol>
+
+  <symbol id="i-upload" viewBox="0 0 24 24">
+    <path d="M12 16V4m-5 5 5-5 5 5M4 19v2h16v-2"/>
+  </symbol>
+
+  <symbol id="i-play" viewBox="0 0 24 24">
+    <path d="m8 5 12 7-12 7z"/>
+  </symbol>
+
+  <symbol id="i-exit" viewBox="0 0 24 24">
+    <path d="M10 17l5-5-5-5M15 12H3"/>
+    <path d="M13 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>
+  </symbol>
+
+  <symbol id="i-expand" viewBox="0 0 24 24">
+    <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>
+  </symbol>
+
+  <symbol id="i-shrink" viewBox="0 0 24 24">
+    <path d="M8 3v5H3M16 3v5h5M3 16h5v5M21 16h-5v5"/>
+  </symbol>
+
+  <symbol id="i-refresh" viewBox="0 0 24 24">
+    <path d="M20 7v5h-5M4 17v-5h5"/>
+    <path d="M5.6 9a7 7 0 0 1 12-2L20 12M4 12l2.4 5a7 7 0 0 0 12-2"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8" y="8" width="13" height="13" rx="2"/>
+    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+  </symbol>
+
+  <symbol id="i-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14z"/>
+  </symbol>
+
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18"/>
+  </symbol>
+
+  <symbol id="i-down" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+
+  <symbol id="i-up" viewBox="0 0 24 24">
+    <path d="m6 15 6-6 6 6"/>
+  </symbol>
+
+  <symbol id="i-left" viewBox="0 0 24 24">
+    <path d="m15 18-6-6 6-6"/>
+  </symbol>
+
+  <symbol id="i-right" viewBox="0 0 24 24">
+    <path d="m9 18 6-6-6-6"/>
+  </symbol>
+
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/>
+  </symbol>
+
+  <symbol id="i-code" viewBox="0 0 24 24">
+    <path d="m8 8-5 4 5 4m8-8 5 4-5 4m-2-11-4 18"/>
+  </symbol>
+
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="m5 12 5 5L20 7"/>
+  </symbol>
+
+</svg>
+
+<!-- =====================================================
+     APPLICATION
+===================================================== -->
+
+<div id="app">
+
+  <header class="topbar">
+
+    <div class="brand">
+      <div class="brand-logo">⌘</div>
+      <span class="brand-name">Codey Studio</span>
+    </div>
+
+    <div class="top-actions">
+
+      <button class="btn subtle icon-only" id="themeButton" title="Toggle theme">
+        <svg class="icon"><use href="#i-moon"/></svg>
+      </button>
+
+      <button class="btn subtle icon-only" id="settingsButton" title="Settings">
+        <svg class="icon"><use href="#i-settings"/></svg>
+      </button>
+
+    </div>
+
+  </header>
+
+  <div class="toolbar" id="mainToolbar">
+
+    <button class="btn" id="findButton">
+      <svg class="icon small"><use href="#i-search"/></svg>
+      Find
+    </button>
+
+    <button class="btn" id="openButton">
+      <svg class="icon small"><use href="#i-folder"/></svg>
+      Open
+    </button>
+
+    <button class="btn" id="saveButton">
+      <svg class="icon small"><use href="#i-save"/></svg>
+      Save
+    </button>
+
+    <button class="btn" id="projectExportButton">
+      <svg class="icon small"><use href="#i-download"/></svg>
+      Project
+    </button>
+
+    <button class="btn" id="htmlExportButton">
+      <svg class="icon small"><use href="#i-code"/></svg>
+      HTML
+    </button>
+
+    <div class="spacer"></div>
+
+    <button class="btn primary" id="previewButton">
+      <svg class="icon small"><use href="#i-play"/></svg>
+      Preview
+    </button>
+
+  </div>
+
+  <div class="tabs" id="fileTabs">
+
+    <button class="tab active" data-file="together">
+      <span class="tab-dot"></span>
+      <span class="tab-name">Together</span>
+    </button>
+
+    <button class="tab" data-file="html">
+      <span class="tab-name">index.html</span>
+    </button>
+
+    <button class="tab" data-file="css">
+      <span class="tab-name">style.css</span>
+    </button>
+
+    <button class="tab" data-file="js">
+      <span class="tab-name">script.js</span>
+    </button>
+
+  </div>
+
+  <main class="workspace" id="workspace">
+
+    <!-- EDITOR -->
+
+    <section class="editor-view" id="editorView">
+
+      <div class="search-panel" id="searchPanel" hidden>
+
+        <div class="search-row">
+
+          <input
+            class="field"
+            id="searchInput"
+            placeholder="Find..."
+            autocomplete="off"
+            spellcheck="false">
+
+          <button class="btn icon-only" id="previousMatch" title="Previous">
+            <svg class="icon small"><use href="#i-up"/></svg>
+          </button>
+
+          <button class="btn icon-only" id="nextMatch" title="Next">
+            <svg class="icon small"><use href="#i-down"/></svg>
+          </button>
+
+          <button class="btn icon-only" id="closeSearch" title="Close">
+            <svg class="icon small"><use href="#i-close"/></svg>
+          </button>
+
+        </div>
+
+        <div class="search-row">
+
+          <input
+            class="field"
+            id="replaceInput"
+            placeholder="Replace with..."
+            autocomplete="off"
+            spellcheck="false">
+
+          <button class="btn" id="replaceOne">Replace</button>
+          <button class="btn" id="replaceAll">All</button>
+
+        </div>
+
+        <div class="search-options">
+
+          <label class="check-label">
+            <input type="checkbox" id="caseSensitive">
+            Match case
+          </label>
+
+          <label class="check-label">
+            <input type="checkbox" id="regexSearch">
+            Regex
+          </label>
+
+          <label class="check-label">
+            <input type="checkbox" id="allTabsSearch">
+            All files
+          </label>
+
+          <span id="searchCount">0 matches</span>
+
+        </div>
+
+      </div>
+
+      <div class="editor-area">
+
+        <div class="line-gutter" id="lineGutter">1</div>
+
+        <div class="code-container">
+
+          <pre
+            class="code-highlight no-wrap"
+            id="codeHighlight"
+            aria-hidden="true"><code id="highlightCode"></code></pre>
+
+          <textarea
+            class="code-input no-wrap"
+            id="codeInput"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            wrap="off"
+            aria-label="Code editor"></textarea>
+
+        </div>
+
+      </div>
+
+      <footer class="editor-status">
+
+        <div class="status-group">
+          <span id="languageStatus">HTML</span>
+          <span id="lineStatus">Ln 1, Col 1</span>
+        </div>
+
+        <div class="status-group">
+          <span id="characterStatus">0 characters</span>
+          <span id="saveStatus">Saved</span>
+        </div>
+
+      </footer>
+
+    </section>
+
+    <!-- PREVIEW -->
+
+    <section class="preview-view" id="previewView">
+
+      <header class="preview-header">
+
+        <div class="preview-title">Live Preview</div>
+
+        <div class="preview-actions">
+
+          <button class="btn" id="refreshPreview" title="Refresh preview">
+            <svg class="icon small"><use href="#i-refresh"/></svg>
+            Refresh
+          </button>
+
+          <button class="btn" id="fullscreenButton" title="Full Screen">
+            <svg class="icon small" id="fullscreenIcon">
+              <use href="#i-expand"/>
+            </svg>
+            <span id="fullscreenLabel">Full Screen</span>
+          </button>
+
+          <button class="btn primary" id="exitPreviewButton">
+            <svg class="icon small"><use href="#i-exit"/></svg>
+            Exit
+          </button>
+
+        </div>
+
+      </header>
+
+      <iframe
+        class="preview-frame"
+        id="previewFrame"
+        title="Codey Studio Preview"
+        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-same-origin"
+        referrerpolicy="no-referrer"></iframe>
+
+      <section class="console collapsed" id="previewConsole">
+
+        <div class="console-header">
+
+          <button
+            class="console-toggle"
+            id="consoleToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="consoleText">
+
+            <svg class="icon small" id="consoleToggleIcon">
+              <use href="#i-down"/>
+            </svg>
+
+            <span>Console</span>
+
+          </button>
+
+          <button class="btn subtle" id="clearConsole" hidden>
+            Clear
+          </button>
+
+        </div>
+
+        <div
+          class="console-output"
+          id="consoleText"
+          hidden>
+
+          Run your project to see console messages here.
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+</div>
+
+<!-- SETTINGS -->
+
+<div class="modal-backdrop" id="settingsBackdrop" hidden>
+
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+
+    <header class="modal-header">
+
+      <div class="modal-heading" id="settingsHeading">Settings</div>
+
+      <button class="btn subtle icon-only" id="closeSettings" title="Close settings">
+        <svg class="icon"><use href="#i-close"/></svg>
+      </button>
+
+    </header>
+
+    <div class="modal-content">
+
+      <section class="setting-section">
+
+        <div class="setting-title">Appearance</div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Theme</div>
+            <div class="setting-help">Choose the editor appearance.</div>
+          </div>
+
+          <div class="setting-control">
+            <select id="settingTheme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Accent color</div>
+            <div class="setting-help">Customize buttons and highlights.</div>
+          </div>
+
+          <div class="setting-control">
+            <input type="color" id="settingAccent">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Interface font</div>
+          </div>
+
+          <div class="setting-control">
+            <select id="settingUIFont">
+              <option value="system">System</option>
+              <option value="rounded">Rounded</option>
+              <option value="arial">Arial</option>
+              <option value="comic">Comic</option>
+            </select>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="setting-section">
+
+        <div class="setting-title">Editor</div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Font size</div>
+            <div class="setting-help">Adjust code text size.</div>
+          </div>
+
+          <div class="setting-control">
+            <input type="range" id="settingFontSize" min="10" max="24" step="1">
+            <span class="setting-value" id="fontSizeValue"></span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Indentation</div>
+            <div class="setting-help">Spaces inserted when pressing Tab.</div>
+          </div>
+
+          <div class="setting-control">
+            <select id="settingIndent">
+              <option value="2">2 spaces</option>
+              <option value="4">4 spaces</option>
+              <option value="tab">Tab</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Line numbers</div>
+          </div>
+          <div class="setting-control">
+            <input type="checkbox" id="settingLineNumbers">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Word wrap</div>
+            <div class="setting-help">Wrap long lines inside the editor.</div>
+          </div>
+          <div class="setting-control">
+            <input type="checkbox" id="settingWordWrap">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Syntax highlighting</div>
+            <div class="setting-help">Color code according to its language.</div>
+          </div>
+          <div class="setting-control">
+            <input type="checkbox" id="settingHighlight">
+          </div>
+        </div>
+
+      </section>
+
+      <section class="setting-section">
+
+        <div class="setting-title">Behavior</div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Autosave</div>
+            <div class="setting-help">Automatically save changes on this device.</div>
+          </div>
+          <div class="setting-control">
+            <input type="checkbox" id="settingAutosave">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Live preview</div>
+            <div class="setting-help">Refresh preview while editing.</div>
+          </div>
+          <div class="setting-control">
+            <input type="checkbox" id="settingLivePreview">
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Preview refresh delay</div>
+            <div class="setting-help">Time to wait after typing.</div>
+          </div>
+          <div class="setting-control">
+            <select id="settingPreviewDelay">
+              <option value="250">250 ms</option>
+              <option value="500">500 ms</option>
+              <option value="800">800 ms</option>
+              <option value="1200">1200 ms</option>
+            </select>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="setting-section">
+
+        <div class="setting-title">Project</div>
+
+        <div class="setting-row">
+          <div class="setting-description">
+            <div class="setting-name">Confirm project reset</div>
+            <div class="setting-help">Ask before clearing project code.</div>
+          </div>
+          <div class="setting-control">
+            <input type="checkbox" id="settingConfirmReset">
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+    <footer class="modal-footer">
+
+      <button class="btn danger" id="resetSettings">
+        <svg class="icon small"><use href="#i-refresh"/></svg>
+        Reset defaults
+      </button>
+
+      <button class="btn primary" id="closeSettingsDone">
+        Done
+      </button>
+
+    </footer>
+
+  </section>
+
+</div>
+
+<input type="file" id="filePicker" accept=".html,.htm,.css,.js,.json,.txt" hidden>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+
+/* =====================================================
+   CODEY STUDIO
+   APPLICATION LOGIC
+===================================================== */
+
+const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = "codey-studio-project-v5";
+const SETTINGS_KEY = "codey-studio-settings-v5";
+
+/* =====================================================
+   DEFAULT PROJECT
+===================================================== */
+
+const defaultFiles = {
+
+  together: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Project</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #f5efff;
+      color: #49365e;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+    }
+
+    .card {
+      padding: 35px;
+      border-radius: 22px;
+      background: white;
+      box-shadow: 0 8px 30px #49365e18;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      background: #b995e8;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card">
+    <h1>Hello, Codey!</h1>
+    <p>Your project is ready.</p>
+    <button id="helloButton">Click me</button>
+    <p id="message"></p>
+  </main>
+
+  <script>
+    document.getElementById("helloButton").addEventListener("click", () => {
+      document.getElementById("message").textContent = "It works!";
+    });
+  <\/script>
+
+</body>
+</html>`,
+
+  html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Project</title>
+</head>
+<body>
+
+  <h1>Hello, Codey!</h1>
+  <p>Start building your project.</p>
+
+</body>
+</html>`,
+
+  css: `body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f5efff;
+  color: #49365e;
+}`,
+
+  js: `console.log("Hello from Codey Studio!");`
+
+};
+
+const defaultSettings = {
+  theme: "dark",
+  accent: "#c5a4f5",
+  uiFont: "system",
+  fontSize: 13,
+  indent: "2",
+  lineNumbers: true,
+  wordWrap: false,
+  highlight: true,
+  autosave: true,
+  livePreview: false,
+  previewDelay: 500,
+  confirmReset: true
+};
+
+/* =====================================================
+   APPLICATION STATE
+===================================================== */
+
+let files = structuredClone(defaultFiles);
+let settings = structuredClone(defaultSettings);
+
+let active = "together";
+
+let previewOnly = false;
+let previewReturn = null;
+
+let fallbackFullscreen = false;
+let consoleExpanded = false;
+let consoleExpandedBeforeFullscreen = false;
+let fullscreenCompactApplied = false;
+
+let saveTimer = null;
+let previewTimer = null;
+let toastTimer = null;
+
+let searchMatches = [];
+let currentMatch = -1;
+
+let suppressEditorEvents = false;
+
+/* =====================================================
+   STORAGE
+===================================================== */
+
+function loadStorage() {
+
+  try {
+
+    const project = localStorage.getItem(STORAGE_KEY);
+
+    if (project) {
+
+      const parsed = JSON.parse(project);
+
+      if (parsed.files) {
+        files = { ...structuredClone(defaultFiles), ...parsed.files };
+      }
+
+      if (parsed.active && files[parsed.active] !== undefined) {
+        active = parsed.active;
+      }
+
+    }
+
+  } catch (error) {
+    console.warn("Could not load project:", error);
+  }
+
+  try {
+
+    const storedSettings = localStorage.getItem(SETTINGS_KEY);
+
+    if (storedSettings) {
+
+      settings = {
+        ...structuredClone(defaultSettings),
+        ...JSON.parse(storedSettings)
+      };
+
+    }
+
+  } catch (error) {
+    console.warn("Could not load settings:", error);
+  }
+
+}
+
+function persistProject() {
+
+  if (!settings.autosave) return;
+
+  try {
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      files,
+      active
+    }));
+
+    $("saveStatus").textContent = "Saved";
+
+  } catch (error) {
+
+    $("saveStatus").textContent = "Not saved";
+
+  }
+
+}
+
+function scheduleSave() {
+
+  if (!settings.autosave) {
+    $("saveStatus").textContent = "Unsaved";
+    return;
+  }
+
+  $("saveStatus").textContent = "Saving...";
+
+  clearTimeout(saveTimer);
+
+  saveTimer = setTimeout(persistProject, 300);
+
+}
+
+function persistSettings() {
+
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch (error) {
+    console.warn("Could not save settings:", error);
+  }
+
+}
+
+/* =====================================================
+   TOAST
+===================================================== */
+
+function toast(message) {
+
+  const element = $("toast");
+
+  element.textContent = message;
+  element.hidden = false;
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    element.hidden = true;
+  }, 2200);
+
+}
+
+/* =====================================================
+   FILE EDITOR
+===================================================== */
+
+function currentText() {
+  return $("codeInput").value;
+}
+
+function saveCurrentFile() {
+  files[active] = currentText();
+}
+
+function getLanguage(file) {
+
+  if (file === "css") return "CSS";
+  if (file === "js") return "JavaScript";
+
+  return "HTML";
+
+}
+
+function switchFile(file) {
+
+  if (!Object.hasOwn(files, file)) return;
+
+  saveCurrentFile();
+
+  active = file;
+
+  $("codeInput").value = files[file];
+
+  updateTabs();
+  updateEditor();
+
+  persistProject();
+
+}
+
+function updateTabs() {
+
+  document.querySelectorAll(".tab").forEach(tab => {
+
+    tab.classList.toggle(
+      "active",
+      tab.dataset.file === active
+    );
+
+  });
+
+  $("languageStatus").textContent = getLanguage(active);
+
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+
+  tab.addEventListener("click", () => {
+    switchFile(tab.dataset.file);
+  });
+
+});
+
+/* =====================================================
+   EDITOR RENDERING
+===================================================== */
+
+function escapeHTML(value) {
+
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
+}
+
+function token(type, value) {
+
+  return `<span class="tok-${type}">${escapeHTML(value)}</span>`;
+
+}
+
+/*
+  Lightweight syntax highlighter.
+  Supports HTML, CSS and JavaScript.
+*/
+
+function highlightHTML(source) {
+
+  let output = "";
+  let i = 0;
+
+  while (i < source.length) {
+
+    if (source.startsWith("<!--", i)) {
+
+      const end = source.indexOf("-->", i + 4);
+      const stop = end < 0 ? source.length : end + 3;
+
+      output += token("comment", source.slice(i, stop));
+      i = stop;
+      continue;
+
+    }
+
+    if (source[i] === "<") {
+
+      const end = source.indexOf(">", i);
+
+      if (end >= 0) {
+
+        const part = source.slice(i, end + 1);
+
+        const colored = part.replace(
+          /(<\/?[\w:-]+)|([\w:-]+)(?=\s*=)|(".*?"|'.*?')/g,
+          match => {
+
+            if (match.startsWith("<")) return token("tag", match);
+
+            if (match.startsWith('"') || match.startsWith("'")) {
+              return token("string", match);
+            }
+
+            return token("attr", match);
+
+          }
+        );
+
+        output += colored;
+        i = end + 1;
+        continue;
+
+      }
+
+    }
+
+    output += escapeHTML(source[i]);
+    i++;
+
+  }
+
+  return output;
+
+}
+
+function highlightCSS(source) {
+
+  const pattern =
+    /(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(@[\w-]+)|(\$[\w-]+|--[\w-]+)|([.#][\w-]+(?=[\s:{,]))|(\b\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%|s|ms)?\b)|([{}()[\];,:])|([+\-*/=<>]+)/g;
+
+  let output = "";
+  let last = 0;
+
+  for (const match of source.matchAll(pattern)) {
+
+    const index = match.index;
+
+    output += escapeHTML(source.slice(last, index));
+
+    const value = match[0];
+
+    let type = "plain";
+
+    if (match[1]) type = "comment";
+    else if (match[2]) type = "string";
+    else if (match[3]) type = "keyword";
+    else if (match[4]) type = "variable";
+    else if (match[5]) type = "selector";
+    else if (match[6]) type = "number";
+    else if (match[7]) type = "punctuation";
+    else if (match[8]) type = "operator";
+
+    output += token(type, value);
+
+    last = index + value.length;
+
+  }
+
+  output += escapeHTML(source.slice(last));
+
+  return output;
+
+}
+
+function highlightJS(source) {
+
+  const pattern =
+    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b(?:const|let|var|function|return|if|else|for|while|class|new|this|true|false|null|undefined|async|await|try|catch|throw|import|export|from|of|in|typeof|instanceof|switch|case|break|continue|default|delete|void)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][\w$]*(?=\s*\())|(\b[A-Za-z_$][\w$]*(?=\s*:))|([{}()[\];,.])|([+\-*/%=<>!&|?:]+)/g;
+
+  let output = "";
+  let last = 0;
+
+  for (const match of source.matchAll(pattern)) {
+
+    const index = match.index;
+
+    output += escapeHTML(source.slice(last, index));
+
+    const value = match[0];
+
+    let type = "plain";
+
+    if (match[1]) type = "comment";
+    else if (match[2]) type = "string";
+    else if (match[3]) type = "keyword";
+    else if (match[4]) type = "number";
+    else if (match[5]) type = "function";
+    else if (match[6]) type = "property";
+    else if (match[7]) type = "punctuation";
+    else if (match[8]) type = "operator";
+
+    output += token(type, value);
+
+    last = index + value.length;
+
+  }
+
+  output += escapeHTML(source.slice(last));
+
+  return output;
+
+}
+
+function highlightCode(source) {
+
+  if (!settings.highlight) {
+    return escapeHTML(source);
+  }
+
+  if (active === "css") return highlightCSS(source);
+  if (active === "js") return highlightJS(source);
+
+  return highlightHTML(source);
+
+}
+
+function updateEditor() {
+
+  const input = $("codeInput");
+  const source = input.value;
+
+  $("highlightCode").innerHTML =
+    highlightCode(source) + (source.endsWith("\n") ? " " : "");
+
+  const lineCount = Math.max(1, source.split("\n").length);
+
+  $("lineGutter").textContent =
+    Array.from({ length: lineCount }, (_, i) => i + 1).join("\n");
+
+  $("lineGutter").hidden = !settings.lineNumbers;
+
+  $("characterStatus").textContent =
+    `${source.length.toLocaleString()} characters`;
+
+  updateCursorStatus();
+
+  updateEditorScroll();
+
+}
+
+function updateEditorScroll() {
+
+  $("codeHighlight").scrollTop = $("codeInput").scrollTop;
+  $("codeHighlight").scrollLeft = $("codeInput").scrollLeft;
+
+  $("lineGutter").scrollTop = $("codeInput").scrollTop;
+
+}
+
+function updateCursorStatus() {
+
+  const input = $("codeInput");
+
+  const before = input.value.slice(0, input.selectionStart);
+
+  const lines = before.split("\n");
+
+  const line = lines.length;
+  const column = lines[lines.length - 1].length + 1;
+
+  $("lineStatus").textContent = `Ln ${line}, Col ${column}`;
+
+}
+
+$("codeInput").addEventListener("input", () => {
+
+  if (suppressEditorEvents) return;
+
+  saveCurrentFile();
+
+  updateEditor();
+
+  scheduleSave();
+
+  if (settings.livePreview) {
+    schedulePreview();
+  }
+
+  if (!$("searchPanel").hidden) {
+    performSearch();
+  }
+
+});
+
+$("codeInput").addEventListener("scroll", updateEditorScroll);
+
+$("codeInput").addEventListener("click", updateCursorStatus);
+$("codeInput").addEventListener("keyup", updateCursorStatus);
+$("codeInput").addEventListener("select", updateCursorStatus);
+
+$("codeInput").addEventListener("keydown", event => {
+
+  const input = $("codeInput");
+
+  if (event.key === "Tab") {
+
+    event.preventDefault();
+
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+
+    const indent = settings.indent === "tab"
+      ? "\t"
+      : " ".repeat(Number(settings.indent));
+
+    input.setRangeText(indent, start, end, "end");
+
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+
+    return;
+
+  }
+
+  if (event.key === "Enter") {
+
+    const start = input.selectionStart;
+    const before = input.value.slice(0, start);
+
+    const currentLine = before.split("\n").pop();
+    const indentation = currentLine.match(/^\s*/)?.[0] || "";
+
+    if (indentation.length) {
+
+      event.preventDefault();
+
+      const insert = "\n" + indentation;
+
+      input.setRangeText(
+        insert,
+        input.selectionStart,
+        input.selectionEnd,
+        "end"
+      );
+
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+
+    }
+
+  }
+
+});
+
+function applyEditorSettings() {
+
+  const input = $("codeInput");
+  const highlight = $("codeHighlight");
+
+  document.documentElement.style.setProperty(
+    "--font-size",
+    `${settings.fontSize}px`
+  );
+
+  const wrapClass = settings.wordWrap ? "wrap" : "no-wrap";
+
+  input.classList.remove("wrap", "no-wrap");
+  highlight.classList.remove("wrap", "no-wrap");
+
+  input.classList.add(wrapClass);
+  highlight.classList.add(wrapClass);
+
+  $("lineGutter").hidden = !settings.lineNumbers;
+
+  updateEditor();
+
+}
+
+/* =====================================================
+   SETTINGS
+===================================================== */
+
+function applySettings() {
+
+  document.body.classList.toggle(
+    "light",
+    settings.theme === "light"
+  );
+
+  document.documentElement.style.setProperty(
+    "--accent",
+    settings.accent
+  );
+
+  document.documentElement.style.setProperty(
+    "--accent-ink",
+    settings.theme === "light" ? "#ffffff" : "#21172e"
+  );
+
+  const fonts = {
+    system: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    rounded: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif',
+    arial: 'Arial, sans-serif',
+    comic: '"Comic Sans MS", "Comic Neue", cursive'
+  };
+
+  document.documentElement.style.setProperty(
+    "--ui-font",
+    fonts[settings.uiFont] || fonts.system
+  );
+
+  document.body.style.fontFamily = fonts[settings.uiFont] || fonts.system;
+
+  $("themeButton").innerHTML =
+    `<svg class="icon"><use href="#${settings.theme === "dark" ? "i-sun" : "i-moon"}"/></svg>`;
+
+  applyEditorSettings();
+
+  persistSettings();
+
+}
+
+function populateSettings() {
+
+  $("settingTheme").value = settings.theme;
+  $("settingAccent").value = settings.accent;
+  $("settingUIFont").value = settings.uiFont;
+
+  $("settingFontSize").value = settings.fontSize;
+  $("fontSizeValue").textContent = `${settings.fontSize}px`;
+
+  $("settingIndent").value = settings.indent;
+
+  $("settingLineNumbers").checked = settings.lineNumbers;
+  $("settingWordWrap").checked = settings.wordWrap;
+  $("settingHighlight").checked = settings.highlight;
+
+  $("settingAutosave").checked = settings.autosave;
+  $("settingLivePreview").checked = settings.livePreview;
+
+  $("settingPreviewDelay").value = settings.previewDelay;
+
+  $("settingConfirmReset").checked = settings.confirmReset;
+
+}
+
+function openSettings() {
+
+  populateSettings();
+
+  $("settingsBackdrop").hidden = false;
+
+}
+
+function closeSettings() {
+
+  $("settingsBackdrop").hidden = true;
+
+}
+
+$("settingsButton").addEventListener("click", openSettings);
+$("closeSettings").addEventListener("click", closeSettings);
+$("closeSettingsDone").addEventListener("click", closeSettings);
+
+$("settingsBackdrop").addEventListener("click", event => {
+
+  if (event.target === $("settingsBackdrop")) {
+    closeSettings();
+  }
+
+});
+
+function settingChange(id, key, convert = value => value) {
+
+  $(id).addEventListener("change", () => {
+
+    settings[key] = convert($(id).type === "checkbox"
+      ? $(id).checked
+      : $(id).value);
+
+    applySettings();
+
+  });
+
+}
+
+settingChange("settingTheme", "theme");
+settingChange("settingAccent", "accent");
+settingChange("settingUIFont", "uiFont");
+
+settingChange("settingIndent", "indent");
+
+settingChange("settingLineNumbers", "lineNumbers");
+settingChange("settingWordWrap", "wordWrap");
+settingChange("settingHighlight", "highlight");
+
+settingChange("settingAutosave", "autosave");
+settingChange("settingLivePreview", "livePreview");
+
+settingChange("settingPreviewDelay", "previewDelay", Number);
+
+settingChange("settingConfirmReset", "confirmReset");
+
+$("settingFontSize").addEventListener("input", () => {
+
+  settings.fontSize = Number($("settingFontSize").value);
+
+  $("fontSizeValue").textContent = `${settings.fontSize}px`;
+
+  applySettings();
+
+});
+
+$("themeButton").addEventListener("click", () => {
+
+  settings.theme = settings.theme === "dark" ? "light" : "dark";
+
+  applySettings();
+  populateSettings();
+
+});
+
+/* =====================================================
+   RESET SETTINGS
+===================================================== */
+
+$("resetSettings").addEventListener("click", () => {
+
+  const confirmed = confirm(
+    "Reset all Codey Studio settings to their default values?"
+  );
+
+  if (!confirmed) return;
+
+  settings = structuredClone(defaultSettings);
+
+  applySettings();
+  populateSettings();
+
+  toast("Settings restored to defaults.");
+
+});
+
+/* =====================================================
+   FIND AND REPLACE
+===================================================== */
+
+function openSearch() {
+
+  $("searchPanel").hidden = false;
+
+  $("searchInput").focus();
+
+}
+
+function closeSearch() {
+
+  $("searchPanel").hidden = true;
+
+  $("codeInput").focus();
+
+}
+
+$("findButton").addEventListener("click", openSearch);
+$("closeSearch").addEventListener("click", closeSearch);
+
+function getSearchExpression() {
+
+  const query = $("searchInput").value;
+
+  if (!query) return null;
+
+  try {
+
+    const expression = $("regexSearch").checked
+      ? query
+      : query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    return new RegExp(
+      expression,
+      $("caseSensitive").checked ? "g" : "gi"
+    );
+
+  } catch (error) {
+
+    $("searchCount").textContent = "Invalid expression";
+    return null;
+
+  }
+
+}
+
+function performSearch() {
+
+  const regex = getSearchExpression();
+
+  searchMatches = [];
+  currentMatch = -1;
+
+  if (!regex) {
+    $("searchCount").textContent = "0 matches";
+    return;
+  }
+
+  const allTabs = $("allTabsSearch").checked;
+
+  const targets = allTabs
+    ? Object.keys(files)
+    : [active];
+
+  for (const file of targets) {
+
+    const source = file === active
+      ? currentText()
+      : files[file];
+
+    const expression = new RegExp(
+      regex.source,
+      regex.flags
+    );
+
+    let match;
+
+    while ((match = expression.exec(source)) !== null) {
+
+      searchMatches.push({
+        file,
+        start: match.index,
+        end: match.index + match[0].length
+      });
+
+      if (match[0].length === 0) {
+        expression.lastIndex++;
+      }
+
+    }
+
+  }
+
+  $("searchCount").textContent =
+    `${searchMatches.length} matches`;
+
+  if (searchMatches.length) {
+    currentMatch = 0;
+  }
+
+}
+
+function navigateMatch(direction) {
+
+  if (!searchMatches.length) {
+    performSearch();
+  }
+
+  if (!searchMatches.length) return;
+
+  currentMatch =
+    (currentMatch + direction + searchMatches.length)
+    % searchMatches.length;
+
+  const match = searchMatches[currentMatch];
+
+  if (match.file !== active) {
+    switchFile(match.file);
+  }
+
+  const input = $("codeInput");
+
+  input.focus();
+
+  input.setSelectionRange(
+    match.start,
+    match.end
+  );
+
+  const line = input.value
+    .slice(0, match.start)
+    .split("\n").length;
+
+  const lineHeight = parseFloat(
+    getComputedStyle(input).lineHeight
+  );
+
+  input.scrollTop = Math.max(
+    0,
+    (line - 3) * lineHeight
+  );
+
+  updateEditorScroll();
+
+  $("searchCount").textContent =
+    `${currentMatch + 1} of ${searchMatches.length}`;
+
+}
+
+$("searchInput").addEventListener("input", performSearch);
+
+$("caseSensitive").addEventListener("change", performSearch);
+$("regexSearch").addEventListener("change", performSearch);
+$("allTabsSearch").addEventListener("change", performSearch);
+
+$("previousMatch").addEventListener("click", () => {
+  navigateMatch(-1);
+});
+
+$("nextMatch").addEventListener("click", () => {
+  navigateMatch(1);
+});
+
+$("replaceOne").addEventListener("click", () => {
+
+  if (!searchMatches.length) {
+    performSearch();
+  }
+
+  if (!searchMatches.length) return;
+
+  const match = searchMatches[currentMatch];
+
+  if (!match || match.file !== active) {
+    toast("Select a match in the current file first.");
+    return;
+  }
+
+  const input = $("codeInput");
+
+  const replacement = $("replaceInput").value;
+
+  const regex = getSearchExpression();
+
+  if (!regex) return;
+
+  const original = input.value.slice(
+    match.start,
+    match.end
+  );
+
+  let value = replacement;
+
+  if ($("regexSearch").checked) {
+    value = original.replace(regex, replacement);
+  }
+
+  input.setRangeText(
+    value,
+    match.start,
+    match.end,
+    "end"
+  );
+
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+
+  performSearch();
+
+});
+
+$("replaceAll").addEventListener("click", () => {
+
+  const regex = getSearchExpression();
+
+  if (!regex) return;
+
+  const replacement = $("replaceInput").value;
+
+  const targets = $("allTabsSearch").checked
+    ? Object.keys(files)
+    : [active];
+
+  let total = 0;
+
+  for (const file of targets) {
+
+    const source = file === active
+      ? currentText()
+      : files[file];
+
+    const matches = source.match(regex);
+
+    if (!matches) continue;
+
+    total += matches.length;
+
+    const updated = source.replace(
+      new RegExp(regex.source, regex.flags),
+      replacement
+    );
+
+    files[file] = updated;
+
+    if (file === active) {
+      $("codeInput").value = updated;
+    }
+
+  }
+
+  updateEditor();
+  scheduleSave();
+
+  performSearch();
+
+  toast(`Replaced ${total} matches.`);
+
+});
+
+$("searchInput").addEventListener("keydown", event => {
+
+  if (event.key === "Enter") {
+    navigateMatch(event.shiftKey ? -1 : 1);
+  }
+
+  if (event.key === "Escape") {
+    closeSearch();
+  }
+
+});
+
+/* =====================================================
+   PREVIEW DOCUMENT BUILDER
+===================================================== */
+
+function composeSeparate() {
+
+  const html = files.html || "";
+  const css = files.css || "";
+  const js = files.js || "";
+
+  let documentText = html;
+
+  const styleTag = `<style>\n${css}\n</style>`;
+  const scriptTag = `<script>\n${js}\n<\/script>`;
+
+  if (/<\/head>/i.test(documentText)) {
+
+    documentText = documentText.replace(
+      /<\/head>/i,
+      `${styleTag}\n</head>`
+    );
+
+  } else {
+
+    documentText = styleTag + "\n" + documentText;
+
+  }
+
+  if (/<\/body>/i.test(documentText)) {
+
+    documentText = documentText.replace(
+      /<\/body>/i,
+      `${scriptTag}\n</body>`
+    );
+
+  } else {
+
+    documentText += "\n" + scriptTag;
+
+  }
+
+  return documentText;
+
+}
+
+/*
+  Together is a complete HTML document.
+  It is executed directly, not displayed as text.
+*/
+
+function prepareTogetherDocument(source) {
+
+  return source;
+
+}
+
+/* =====================================================
+   CONSOLE BRIDGE
+===================================================== */
+
+function addConsoleBridge(html) {
+
+  const bridge = `
+<script>
+(function() {
+
+  function send(type, args) {
+
+    try {
+
+      const values = Array.from(args).map(value => {
+
+        if (typeof value === "string") return value;
+
+        try {
+          return JSON.stringify(value);
+        } catch (error) {
+          return String(value);
+        }
+
+      });
+
+      parent.postMessage({
+        source: "codey-preview",
+        type: type,
+        message: values.join(" ")
+      }, "*");
+
+    } catch (error) {}
+
+  }
+
+  ["log", "info", "warn", "error"].forEach(type => {
+
+    const original = console[type];
+
+    console[type] = function() {
+
+      send(type, arguments);
+
+      original.apply(console, arguments);
+
+    };
+
+  });
+
+  window.addEventListener("error", event => {
+
+    send("error", [
+      event.message || "Unknown error",
+      event.filename || "",
+      event.lineno || ""
+    ]);
+
+  });
+
+  window.addEventListener("unhandledrejection", event => {
+
+    send("error", [
+      "Unhandled promise rejection:",
+      event.reason
+    ]);
+
+  });
+
+})();
+<\/script>
+`;
+
+  if (/<\/head>/i.test(html)) {
+
+    return html.replace(
+      /<\/head>/i,
+      bridge + "\n</head>"
+    );
+
+  }
+
+  return bridge + html;
+
+}
+
+function buildPreviewDocument() {
+
+  saveCurrentFile();
+
+  let html;
+
+  if (active === "together") {
+
+    html = prepareTogetherDocument(files.together);
+
+  } else {
+
+    html = composeSeparate();
+
+  }
+
+  /*
+    Preserve an existing viewport tag.
+    Add device-width only when one is missing.
+  */
+
+  const hasViewport =
+    /<meta\b(?=[^>]*\bname\s*=\s*["']?viewport["']?)[^>]*>/i.test(html);
+
+  if (!hasViewport) {
+
+    const viewportTag =
+      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">';
+
+    if (/<head(?:\s|>)/i.test(html)) {
+
+      html = html.replace(
+        /<head([^>]*)>/i,
+        match => match + viewportTag
+      );
+
+    } else if (/<html(?:\s|>)/i.test(html)) {
+
+      html = html.replace(
+        /<html([^>]*)>/i,
+        match => match + "<head>" + viewportTag + "</head>"
+      );
+
+    } else {
+
+      html = "<!DOCTYPE html><html><head>" +
+        viewportTag +
+        "</head><body>" +
+        html +
+        "</body></html>";
+
+    }
+
+  }
+
+  return addConsoleBridge(html);
+
+}
+
+/* =====================================================
+   CONSOLE UI
+===================================================== */
+
+function setConsoleExpanded(expanded) {
+
+  consoleExpanded = Boolean(expanded);
+
+  const panel = $("previewConsole");
+
+  panel.classList.toggle(
+    "collapsed",
+    !consoleExpanded
+  );
+
+  $("consoleText").hidden = !consoleExpanded;
+  $("clearConsole").hidden = !consoleExpanded;
+
+  $("consoleToggle").setAttribute(
+    "aria-expanded",
+    String(consoleExpanded)
+  );
+
+  $("consoleToggleIcon").innerHTML =
+    `<use href="#${consoleExpanded ? "i-up" : "i-down"}"/>`;
+
+}
+
+$("consoleToggle").addEventListener("click", () => {
+
+  setConsoleExpanded(!consoleExpanded);
+
+});
+
+$("clearConsole").addEventListener("click", () => {
+
+  $("consoleText").textContent = "";
+
+});
+
+function addConsoleMessage(type, message) {
+
+  const output = $("consoleText");
+
+  const line = document.createElement("div");
+
+  line.className = "console-line";
+
+  if (type === "error") line.classList.add("error");
+  if (type === "warn") line.classList.add("warn");
+  if (type === "info") line.classList.add("info");
+
+  line.textContent = `[${type}] ${message}`;
+
+  output.appendChild(line);
+
+  output.scrollTop = output.scrollHeight;
+
+}
+
+window.addEventListener("message", event => {
+
+  if (event.source !== $("previewFrame").contentWindow) return;
+
+  const data = event.data;
+
+  if (!data || data.source !== "codey-preview") return;
+
+  addConsoleMessage(data.type, data.message);
+
+});
+
+/* =====================================================
+   PREVIEW REFRESH
+===================================================== */
+
+function refreshPreview() {
+
+  $("consoleText").textContent = "";
+
+  try {
+
+    const html = buildPreviewDocument();
+
+    $("previewFrame").srcdoc = html;
+
+    persistProject();
+
+  } catch (error) {
+
+    addConsoleMessage("error", error.message);
+
+  }
+
+}
+
+function schedulePreview() {
+
+  clearTimeout(previewTimer);
+
+  previewTimer = setTimeout(
+    refreshPreview,
+    Number(settings.previewDelay)
+  );
+
+}
+
+$("refreshPreview").addEventListener("click", refreshPreview);
+
+/* =====================================================
+   PREVIEW MODE
+===================================================== */
+
+function enterPreview() {
+
+  if (previewOnly) return;
+
+  const input = $("codeInput");
+
+  previewReturn = {
+    file: active,
+    selectionStart: input.selectionStart,
+    selectionEnd: input.selectionEnd,
+    scrollTop: input.scrollTop,
+    scrollLeft: input.scrollLeft,
+    searchOpen: !$("searchPanel").hidden
+  };
+
+  saveCurrentFile();
+
+  $("searchPanel").hidden = true;
+
+  $("workspace").classList.add("preview-only");
+
+  $("fileTabs").hidden = true;
+  $("mainToolbar").hidden = true;
+
+  previewOnly = true;
+
+  refreshPreview();
+
+}
+
+function exitPreview() {
+
+  if (!previewOnly) return;
+
+  if (isFullscreen()) {
+    exitFullscreen();
+  }
+
+  $("workspace").classList.remove("preview-only");
+
+  $("fileTabs").hidden = false;
+  $("mainToolbar").hidden = false;
+
+  previewOnly = false;
+
+  if (previewReturn) {
+
+    switchFile(previewReturn.file);
+
+    const input = $("codeInput");
+
+    input.focus();
+
+    input.setSelectionRange(
+      previewReturn.selectionStart,
+      previewReturn.selectionEnd
+    );
+
+    input.scrollTop = previewReturn.scrollTop;
+    input.scrollLeft = previewReturn.scrollLeft;
+
+    $("searchPanel").hidden = !previewReturn.searchOpen;
+
+    updateEditorScroll();
+
+  }
+
+  previewReturn = null;
+
+}
+
+$("previewButton").addEventListener("click", () => {
+
+  if (previewOnly) {
+    exitPreview();
+  } else {
+    enterPreview();
+  }
+
+});
+
+$("exitPreviewButton").addEventListener("click", exitPreview);
+
+/* =====================================================
+   FULLSCREEN
+===================================================== */
+
+function isFullscreen() {
+
+  return Boolean(
+    document.fullscreenElement === $("previewView") ||
+    fallbackFullscreen
+  );
+
+}
+
+async function enterFullscreen() {
+
+  const view = $("previewView");
+
+  try {
+
+    if (view.requestFullscreen) {
+
+      await view.requestFullscreen();
+
+    } else if (view.webkitRequestFullscreen) {
+
+      view.webkitRequestFullscreen();
+
+    } else {
+
+      throw new Error("Fullscreen API unavailable");
+
+    }
+
+  } catch (error) {
+
+    /*
+      Fallback: use the entire available browser
+      viewport when native fullscreen is unavailable.
+    */
+
+    fallbackFullscreen = true;
+
+    view.classList.add("fallback-fullscreen");
+
+    updateFullscreenButton();
+
+  }
+
+}
+
+async function exitFullscreen() {
+
+  if (fallbackFullscreen) {
+
+    fallbackFullscreen = false;
+
+    $("previewView").classList.remove("fallback-fullscreen");
+
+    updateFullscreenButton();
+
+    return;
+
+  }
+
+  try {
+
+    if (document.exitFullscreen && document.fullscreenElement) {
+
+      await document.exitFullscreen();
+
+    } else if (document.webkitExitFullscreen) {
+
+      document.webkitExitFullscreen();
+
+    }
+
+  } catch (error) {
+
+    console.warn("Could not exit fullscreen:", error);
+
+  }
+
+}
+
+function updateFullscreenButton() {
+
+  const activeFullscreen = isFullscreen();
+
+  const view = $("previewView");
+
+  view.classList.toggle(
+    "fullscreen-ui",
+    activeFullscreen
+  );
+
+  $("fullscreenLabel").textContent =
+    activeFullscreen ? "Exit Full Screen" : "Full Screen";
+
+  $("fullscreenButton").classList.toggle(
+    "active",
+    activeFullscreen
+  );
+
+  $("fullscreenIcon").innerHTML =
+    `<use href="#${activeFullscreen ? "i-shrink" : "i-expand"}"/>`;
+
+  if (activeFullscreen && !fullscreenCompactApplied) {
+
+    consoleExpandedBeforeFullscreen = consoleExpanded;
+
+    setConsoleExpanded(false);
+
+    fullscreenCompactApplied = true;
+
+  } else if (!activeFullscreen && fullscreenCompactApplied) {
+
+    fullscreenCompactApplied = false;
+
+    setConsoleExpanded(consoleExpandedBeforeFullscreen);
+
+  }
+
+}
+
+$("fullscreenButton").addEventListener("click", () => {
+
+  if (isFullscreen()) {
+    exitFullscreen();
+  } else {
+    enterFullscreen();
+  }
+
+});
+
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+
+document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+
+document.addEventListener("keydown", event => {
+
+  if (event.key === "Escape") {
+
+    if (isFullscreen()) {
+      exitFullscreen();
+    }
+
+  }
+
+});
+
+/* =====================================================
+   OPEN FILE
+===================================================== */
+
+$("openButton").addEventListener("click", () => {
+
+  $("filePicker").click();
+
+});
+
+$("filePicker").addEventListener("change", async event => {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+
+    const content = await file.text();
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    let target = "together";
+
+    if (extension === "css") target = "css";
+    else if (extension === "js") target = "js";
+    else if (extension === "html" || extension === "htm") target = "together";
+    else if (extension === "json") {
+
+      const project = JSON.parse(content);
+
+      if (project.files) {
+
+        files = {
+          ...structuredClone(defaultFiles),
+          ...project.files
+        };
+
+        switchFile("together");
+
+        toast("Project imported.");
+
+        event.target.value = "";
+
+        return;
+
+      }
+
+    }
+
+    files[target] = content;
+
+    switchFile(target);
+
+    toast(`Opened ${file.name}`);
+
+  } catch (error) {
+
+    toast("Could not open that file.");
+
+  }
+
+  event.target.value = "";
+
+});
+
+/* =====================================================
+   SAVE
+===================================================== */
+
+$("saveButton").addEventListener("click", () => {
+
+  saveCurrentFile();
+
+  try {
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      files,
+      active
+    }));
+
+    $("saveStatus").textContent = "Saved";
+
+    toast("Project saved on this device.");
+
+  } catch (error) {
+
+    toast("Could not save project.");
+
+  }
+
+});
+
+/* =====================================================
+   EXPORT PROJECT
+===================================================== */
+
+function downloadFile(filename, content, type) {
+
+  const blob = new Blob([content], { type });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+
+  document.body.appendChild(link);
+
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+}
+
+$("projectExportButton").addEventListener("click", () => {
+
+  saveCurrentFile();
+
+  const project = {
+    app: "Codey Studio",
+    version: 5,
+    active,
+    files
+  };
+
+  downloadFile(
+    "codey-studio-project.json",
+    JSON.stringify(project, null, 2),
+    "application/json"
+  );
+
+  toast("Project exported.");
+
+});
+
+/* =====================================================
+   EXPORT HTML
+===================================================== */
+
+$("htmlExportButton").addEventListener("click", () => {
+
+  saveCurrentFile();
+
+  const html = active === "together"
+    ? files.together
+    : composeSeparate();
+
+  downloadFile(
+    "codey-project.html",
+    html,
+    "text/html"
+  );
+
+  toast("HTML exported.");
+
+});
+
+/* =====================================================
+   COPY CODE
+===================================================== */
+
+async function copyText(text) {
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    toast("Copied to clipboard.");
+
+  } catch (error) {
+
+    const temporary = document.createElement("textarea");
+
+    temporary.value = text;
+
+    document.body.appendChild(temporary);
+
+    temporary.select();
+
+    document.execCommand("copy");
+
+    temporary.remove();
+
+    toast("Copied to clipboard.");
+
+  }
+
+}
+
+/* =====================================================
+   KEYBOARD SHORTCUTS
+===================================================== */
+
+document.addEventListener("keydown", event => {
+
+  const command = event.metaKey || event.ctrlKey;
+
+  if (!command) return;
+
+  const key = event.key.toLowerCase();
+
+  if (key === "f") {
+
+    event.preventDefault();
+
+    if (!previewOnly) openSearch();
+
+  }
+
+  if (key === "s") {
+
+    event.preventDefault();
+
+    $("saveButton").click();
+
+  }
+
+  if (key === "enter") {
+
+    event.preventDefault();
+
+    if (previewOnly) {
+      refreshPreview();
+    } else {
+      enterPreview();
+    }
+
+  }
+
+  if (key === "b") {
+
+    event.preventDefault();
+
+    copyText(currentText());
+
+  }
+
+});
+
+/* =====================================================
+   INITIALIZATION
+===================================================== */
+
+function initialize() {
+
+  loadStorage();
+
+  $("codeInput").value = files[active];
+
+  updateTabs();
+
+  applySettings();
+
+  populateSettings();
+
+  updateEditor();
+
+  setConsoleExpanded(false);
+
+  refreshPreview();
+
+  persistProject();
+
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
+
